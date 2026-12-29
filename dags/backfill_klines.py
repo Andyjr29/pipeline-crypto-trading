@@ -1,4 +1,4 @@
-"""Backfill quotidien des klines (fenêtre glissante, idempotent)."""
+"""Backfill quotidien des klines puis chargement PostgreSQL (idempotent)."""
 
 import asyncio
 
@@ -24,7 +24,13 @@ def backfill_klines():
         if failed:
             raise RuntimeError(f"Symboles en échec : {failed}")
 
-    load()
+    @task
+    def to_postgres(params: dict) -> None:
+        from storage.postgres import load as load_table
+
+        load_table("klines", params["interval"], int(params["days"]))
+
+    load() >> to_postgres()
 
 
 backfill_klines()

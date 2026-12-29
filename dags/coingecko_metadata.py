@@ -23,7 +23,13 @@ def coingecko_markets():
 
         asyncio.run(run_markets())
 
-    snapshot()
+    @task
+    def to_postgres() -> None:
+        from storage.postgres import load
+
+        load("markets")
+
+    snapshot() >> to_postgres()
 
 
 @dag(
@@ -40,7 +46,13 @@ def coingecko_categories():
 
         asyncio.run(run_categories())
 
-    snapshot()
+    @task
+    def to_postgres() -> None:
+        from storage.postgres import load
+
+        load("categories")
+
+    snapshot() >> to_postgres()
 
 
 coingecko_markets()
