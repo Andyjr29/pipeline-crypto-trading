@@ -13,8 +13,10 @@ from src.binance_rest import BASE_URL, INTERVAL_MS, BinanceClient
 from src.logging_utils import get_logger
 from storage.parquet_store import find_gaps, klines_to_frame, read_symbol, upsert
 
-DATA_DIR = Path("data/klines")
-SYMBOLS_FILE = Path("storage/symbols.json")
+# Chemins absolus : Airflow n'exécute pas les tâches depuis la racine du repo.
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data/klines"
+SYMBOLS_FILE = ROOT / "storage/symbols.json"
 
 log = get_logger(__name__)
 
