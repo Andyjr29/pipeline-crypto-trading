@@ -1,0 +1,20 @@
+[project]
+name = "pipeline-crypto-trading"
+version = "0.1.0"
+description = "Pipeline de données crypto : batch Binance/CoinGecko, live WebSocket, API de consultation"
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27", "polars>=1.0", "duckdb>=1.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
