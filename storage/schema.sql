@@ -40,3 +40,6 @@ CREATE TABLE IF NOT EXISTS book_ticker (
     spread_bps DOUBLE PRECISION NOT NULL,
     updated_at TIMESTAMPTZ      NOT NULL
 );
+
+-- /health : dernière bougie par intervalle sans parcourir toute la table.
+CREATE INDEX IF NOT EXISTS klines_interval_time ON klines ("interval", "timestamp" DESC);
