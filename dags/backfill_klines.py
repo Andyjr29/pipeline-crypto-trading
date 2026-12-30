@@ -30,7 +30,13 @@ def backfill_klines():
 
         load_table("klines", params["interval"], int(params["days"]))
 
-    load() >> to_postgres()
+    @task
+    def aggregate() -> None:
+        from src.aggregations import build_daily
+
+        build_daily()
+
+    load() >> [to_postgres(), aggregate()]
 
 
 backfill_klines()
