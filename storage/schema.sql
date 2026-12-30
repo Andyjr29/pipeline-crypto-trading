@@ -30,3 +30,13 @@ CREATE TABLE IF NOT EXISTS coin_categories (
     coin_id    TEXT   NOT NULL,
     categories TEXT[] NOT NULL
 );
+
+-- Dernier meilleur bid/ask par paire, alimenté par le collector live.
+CREATE TABLE IF NOT EXISTS book_ticker (
+    symbol     TEXT PRIMARY KEY,
+    bid        DOUBLE PRECISION NOT NULL,
+    ask        DOUBLE PRECISION NOT NULL,
+    spread     DOUBLE PRECISION NOT NULL,
+    spread_bps DOUBLE PRECISION NOT NULL,
+    updated_at TIMESTAMPTZ      NOT NULL
+);

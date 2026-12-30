@@ -18,7 +18,10 @@ KEYS = {
     "klines": ["symbol", "interval", "timestamp"],
     "coin_markets": ["symbol"],
     "coin_categories": ["symbol"],
+    "book_ticker": ["symbol"],
 }
+# Colonne d'horodatage : une version plus ancienne n'écrase pas une plus récente.
+VERSIONED = {"coin_markets": "fetched_at", "book_ticker": "updated_at"}
 
 log = get_logger(__name__)
 
@@ -41,9 +44,10 @@ def upsert(conn: psycopg.Connection, table: str, frame: pl.DataFrame) -> int:
         ),
         "old": sql.SQL(", ").join(sql.Identifier(table, c) for c in values),
         "new": sql.SQL(", ").join(sql.Identifier("excluded", c) for c in values),
-        # Un vieux snapshot ne doit pas écraser un plus récent.
-        "guard": sql.SQL("AND EXCLUDED.fetched_at >= coin_markets.fetched_at")
-        if table == "coin_markets"
+        "guard": sql.SQL("AND EXCLUDED.{c} >= {t}.{c}").format(
+            c=sql.Identifier(VERSIONED[table]), t=sql.Identifier(table)
+        )
+        if table in VERSIONED
         else sql.SQL(""),
     }
     with conn.cursor() as cur:
